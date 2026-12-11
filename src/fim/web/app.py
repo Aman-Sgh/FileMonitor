@@ -6,6 +6,7 @@ import io
 import json
 import os
 import secrets
+import socket
 import subprocess
 import sys
 import threading
@@ -565,19 +566,48 @@ def _is_dir(path: Path) -> bool:
         return False
 
 
-def main() -> None:
+def port_in_use(port: int, host: str = "127.0.0.1") -> bool:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.settimeout(0.5)
+        if probe.connect_ex((host, port)) == 0:
+            return True
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        try:
+            probe.bind((host, port))
+        except OSError:
+            return True
+    return False
+
+
+def find_free_port(start: int, attempts: int = 20) -> int | None:
+    for port in range(start, min(start + attempts, 65536)):
+        if not port_in_use(port):
+            return port
+    return None
+
+
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         prog="python -m src.fim.web",
         description="Startet die Weboberfläche des File Integrity Monitors (nur lokal).",
     )
     parser.add_argument("--config", default="config.yaml", help="Pfad zur config.yaml")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="Port (Standard: 5000)")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+
+    port = find_free_port(args.port)
+    if port is None:
+        raise SystemExit(
+            f"Der Port {args.port} und die nächsten Ports sind belegt. "
+            "Wähle einen anderen mit --port, zum Beispiel --port 8080."
+        )
+    if port != args.port:
+        print(f"Port {args.port} ist belegt. Es wird Port {port} verwendet.")
 
     app = create_app(Path(args.config))
-    print(f"File Integrity Monitor läuft auf http://127.0.0.1:{args.port}")
+    print(f"File Integrity Monitor läuft auf http://127.0.0.1:{port}")
     print("Zum Beenden: Strg+C")
-    app.run(host="127.0.0.1", port=args.port, debug=False)
+    app.run(host="127.0.0.1", port=port, debug=False)
 
 
 if __name__ == "__main__":

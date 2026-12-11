@@ -44,7 +44,8 @@ def build_parser() -> argparse.ArgumentParser:
     remove_path.add_argument("path", type=Path)
 
     sub.add_parser("watch", help="Monitor all folders in real time (Ctrl+C to stop)")
-    sub.add_parser("ui", help="Start the web interface on http://127.0.0.1:5000")
+    ui = sub.add_parser("ui", help="Start the web interface (default: http://127.0.0.1:5000)")
+    ui.add_argument("--port", type=int, default=5000, help="Port for the web interface (default: 5000)")
 
     return parser
 
@@ -105,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "ui":
         from src.fim.web.app import main as run_ui
 
-        run_ui()
+        run_ui(["--config", str(args.config), "--port", str(args.port)])
         return 0
 
     if args.command == "watch":

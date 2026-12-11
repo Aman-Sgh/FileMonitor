@@ -37,7 +37,7 @@ python -m pip install -r requirements.txt
 python -m src.fim.cli ui
 ```
 
-Open http://127.0.0.1:5000. The page is only reachable from your own computer.
+Open http://127.0.0.1:5000. The page is only reachable from your own computer. If port 5000 is already taken, the next free port is used and shown in the terminal. Pick one yourself with `python -m src.fim.cli ui --port 8080`.
 
 1. **Ordner:** click "Ordner auswählen" and choose a folder to monitor
 2. **Übersicht:** click "Jetzt prüfen" for the first scan. All files start as new; confirm them on the **Dateien** page
@@ -91,7 +91,7 @@ interval: 60
 - **No self-monitoring:** the database files are never tracked, even inside a monitored folder. This avoids an endless change loop.
 - **Safe scope:** deletion detection only covers files below the scanned folders, so scanning one folder never marks files from another as deleted.
 - **Secure local web interface:** binds to `127.0.0.1` only, checks the Host header, uses CSRF tokens on every form and a strict Content-Security-Policy with no JavaScript. CSV exports are protected against spreadsheet formula injection.
-- **Tested:** 70 automated tests (pytest) cover scanning, change detection, exclusions, multiple and overlapping folders, the real-time watcher with real file events, and the web interface.
+- **Tested:** 77 automated tests (pytest) cover scanning, change detection, exclusions, multiple and overlapping folders, the real-time watcher with real file events, and the web interface.
 
 ## Good to know
 
