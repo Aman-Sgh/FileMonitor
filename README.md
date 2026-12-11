@@ -4,6 +4,8 @@ A file integrity monitor written in Python, developed and tested on Windows. It 
 
 Every file gets a SHA-256 fingerprint. If a file stops matching its fingerprint, you see it. This is the same idea behind tools like Tripwire, AIDE and OSSEC, built as a small, readable Python project with a command line, real-time monitoring and a local web interface.
 
+![Overview page of the web interface](docs/screenshots/overview.png)
+
 ## Features
 
 - **Multiple folders:** monitor any number of folders, including subfolders
