@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Fehler{% endblock %}
+{% block content %}
+<h1>Das hat leider nicht geklappt</h1>
+<div class="flash flash-danger">{{ message }}</div>
+<p><a class="button button-secondary" href="{{ url_for('index') }}">Zurück zur Übersicht</a></p>
+{% endblock %}

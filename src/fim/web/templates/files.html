@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Dateien{% endblock %}
+{% block content %}
+<h1>Dateien</h1>
+
+<nav class="filters" aria-label="Nach Status filtern">
+  <a href="{{ url_for('files') }}" class="filter {% if not current %}active{% endif %}">Alle ({{ all_count }})</a>
+  {% for key in status_order %}
+    <a href="{{ url_for('files', status=key) }}" class="filter {% if current == key %}active{% endif %}">{{ status_labels[key] }} ({{ counts.get(key, 0) }})</a>
+  {% endfor %}
+</nav>
+
+{% if current in ('new', 'modified') and rows %}
+  <form method="post" action="{{ url_for('accept_all') }}" class="bulk">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="status" value="{{ current }}">
+    <button class="button button-secondary" type="submit">Alle {{ total }} als neuen Stand übernehmen</button>
+  </form>
+{% endif %}
+
+{% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Status</th><th scope="col">Datei</th><th scope="col">Aktion</th></tr>
+      </thead>
+      <tbody>
+        {% for path, status in rows %}
+          <tr>
+            <td><span class="badge badge-{{ status }}">{{ status_labels.get(status, status) }}</span></td>
+            <td class="path">{{ path }}</td>
+            <td>
+              {% if status in ('new', 'modified') %}
+                <form method="post" action="{{ url_for('accept_file') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="path" value="{{ path }}">
+                  <input type="hidden" name="status" value="{{ current or '' }}">
+                  <button class="button button-small" type="submit">Als neuen Stand übernehmen</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if truncated %}
+    <p class="muted">Es werden die ersten {{ rows|length }} von {{ total }} Dateien angezeigt. Nutze den Filter, um die Liste einzugrenzen.</p>
+  {% endif %}
+{% else %}
+  <div class="callout">
+    Hier ist nichts zu sehen.
+    {% if not current %}Klicke auf der Übersicht auf „Jetzt prüfen“, um Dateien zu erfassen.{% endif %}
+  </div>
+{% endif %}
+{% endblock %}

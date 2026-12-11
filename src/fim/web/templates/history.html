@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Verlauf{% endblock %}
+{% block content %}
+<h1>Verlauf</h1>
+<p class="lead">Jede erkannte Änderung mit Uhrzeit, die neueste zuerst.</p>
+
+<nav class="filters" aria-label="Nach Ereignis filtern">
+  <a href="{{ url_for('history') }}" class="filter {% if not current %}active{% endif %}">Alle</a>
+  {% for key, label in event_labels.items() %}
+    <a href="{{ url_for('history', type=key) }}" class="filter {% if current == key %}active{% endif %}">{{ label }}</a>
+  {% endfor %}
+  <span class="spacer"></span>
+  <a class="button button-small button-secondary" href="{{ url_for('export_json', type=current) }}">Als JSON herunterladen</a>
+  <a class="button button-small button-secondary" href="{{ url_for('export_csv', type=current) }}">Als CSV herunterladen</a>
+</nav>
+
+{% if events %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Zeitpunkt</th><th scope="col">Ereignis</th><th scope="col">Datei</th></tr>
+      </thead>
+      <tbody>
+        {% for path, event_type, timestamp in events %}
+          <tr>
+            <td class="nowrap">{{ timestamp|fmt_time }}</td>
+            <td><span class="badge badge-{{ event_type }}">{{ event_labels.get(event_type, event_type) }}</span></td>
+            <td class="path">{{ path }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if truncated %}
+    <p class="muted">Es werden die neuesten {{ events|length }} von {{ total }} Einträgen angezeigt. Der Download enthält alle Einträge.</p>
+  {% endif %}
+{% else %}
+  <div class="callout">Noch keine Änderungen erfasst.</div>
+{% endif %}
+{% endblock %}

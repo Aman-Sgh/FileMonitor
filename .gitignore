@@ -8,8 +8,11 @@ __pycache__/
 # Pytest
 .pytest_cache/
 
-# FIM database
+# FIM database (and SQLite helper files)
 fim.db
+fim.db-wal
+fim.db-shm
+*.db
 
 # IDE
 .vscode/

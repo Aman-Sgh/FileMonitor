@@ -1,11 +1,25 @@
-paths:
-  - "C:\\FIM\\important"
+# Folders to monitor. Add as many as you like, or manage them in the web UI
+# (python -m src.fim.cli ui) or with: python -m src.fim.cli add-path <folder>
+paths: []
+#  - "C:\\FIM\\important"
+#  - "D:\\Documents"
 
-scan:
-  recursive: true
+# Files and folders that are ignored (shell-style patterns).
+excludes:
+  - "*.tmp"
+  - "*.log"
+  - ".git"
+  - "__pycache__"
 
-hash:
-  algorithm: sha256
+# SQLite database (relative paths are relative to this file).
+database: fim.db
 
-logging:
-  level: INFO
+# false = skip files whose size and modification time are unchanged (fast).
+# true  = always read and hash every file (slower, catches even timestamp tricks).
+full_hash: false
+
+# Threads used for hashing during a scan.
+workers: 4
+
+# Seconds between automatic scans (used by the web UI).
+interval: 60

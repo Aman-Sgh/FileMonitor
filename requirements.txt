@@ -1,3 +1,4 @@
 PyYAML
-Pytest
-
+watchdog
+Flask
+pytest

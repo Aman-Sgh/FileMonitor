@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Ordner{% endblock %}
+{% block content %}
+<h1>Ordner</h1>
+<p class="lead">Diese Ordner werden überwacht, einschließlich aller Unterordner.</p>
+
+<section class="panel">
+  <h2>Überwachte Ordner</h2>
+  {% if entries %}
+    <ul class="folder-list">
+      {% for entry in entries %}
+        <li>
+          <span class="folder-path">{{ entry.path }}</span>
+          {% if not entry.exists %}<span class="badge badge-deleted">Nicht gefunden</span>{% endif %}
+          <form method="post" action="{{ url_for('remove_folder') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="path" value="{{ entry.path }}">
+            <button class="button button-small button-secondary" type="submit"
+                    title="Der Ordner wird nur aus der Liste entfernt. Deine Dateien bleiben unverändert.">Entfernen</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">Noch kein Ordner eingetragen.</p>
+  {% endif %}
+
+  <h3>Ordner hinzufügen</h3>
+  <form method="post" action="{{ url_for('pick_folder') }}" class="pick">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="button button-big" type="submit">Ordner auswählen</button>
+    <span class="hint">Öffnet den Datei-Explorer. Wähle den Ordner aus und bestätige mit „Ordner auswählen“.</span>
+  </form>
+
+  <details>
+    <summary>Pfad stattdessen eintippen</summary>
+    <form method="post" action="{{ url_for('add_folder') }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="path" class="visually-hidden">Ordnerpfad</label>
+      <input id="path" name="path" type="text" required placeholder="C:\Dokumente\Wichtig" autocomplete="off">
+      <button class="button" type="submit">Hinzufügen</button>
+    </form>
+  </details>
+</section>
+
+<section class="panel">
+  <h2>Ausnahmen</h2>
+  <p>Dateien, die zu einem dieser Muster passen, werden nicht überwacht. Ein Muster pro Zeile.</p>
+  <form method="post" action="{{ url_for('save_excludes') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="excludes" class="visually-hidden">Ausnahmen</label>
+    <textarea id="excludes" name="excludes" rows="6" placeholder="*.log&#10;*.tmp&#10;node_modules">{{ excludes }}</textarea>
+    <p class="hint">Beispiele: <code>*.log</code> ignoriert alle Logdateien, <code>*.tmp</code> alle temporären Dateien, <code>node_modules</code> einen ganzen Ordner.</p>
+    <button class="button" type="submit">Ausnahmen speichern</button>
+  </form>
+</section>
+{% endblock %}

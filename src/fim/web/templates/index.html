@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Übersicht{% endblock %}
+{% block head %}{% if realtime.running %}<meta http-equiv="refresh" content="10">{% endif %}{% endblock %}
+{% block content %}
+<h1>Übersicht</h1>
+
+{% if not has_paths %}
+  <div class="callout">
+    <strong>Los geht's:</strong> Lege zuerst fest, welchen Ordner du überwachen möchtest.
+    <a class="button" href="{{ url_for('folders') }}">Ordner hinzufügen</a>
+  </div>
+{% elif total == 0 %}
+  <div class="callout">
+    <strong>Noch nichts erfasst.</strong> Klicke auf „Jetzt prüfen“, damit alle Dateien einmal erfasst werden.
+  </div>
+{% elif issues > 0 %}
+  <div class="summary summary-warning">
+    Es gibt <strong>{{ issues }}</strong> Auffälligkeit{{ "en" if issues != 1 else "" }}. Schau dir die Dateien an und bestätige sie, wenn alles seine Richtigkeit hat.
+  </div>
+{% else %}
+  <div class="summary summary-ok">
+    Alles in Ordnung: <strong>{{ total }}</strong> Dateien sind unverändert.
+  </div>
+{% endif %}
+
+{% set blocks = 24 %}
+{% set unchanged = counts.get('unchanged', 0) %}
+{% set filled = ((unchanged / total * blocks)|round|int) if total else 0 %}
+{% set percent = ((unchanged / total * 100)|round|int) if total else 0 %}
+<div class="integrity-wrap">
+  <div class="integrity-label">
+    <span>Integrität</span>
+    <span>{% if total %}{{ percent }} % unverändert{% else %}noch nichts erfasst{% endif %}</span>
+  </div>
+  <div class="integrity {% if not total %}integrity-empty{% elif issues %}integrity-warn{% else %}integrity-ok{% endif %}"
+       role="img" aria-label="{{ percent }} Prozent der Dateien sind unverändert">
+    {% for i in range(blocks) %}<span class="seg{% if i < filled %} on{% endif %}"></span>{% endfor %}
+  </div>
+</div>
+
+<section class="cards" aria-label="Status der Dateien">
+  {% for key in status_order %}
+    <a class="card card-{{ key }}" href="{{ url_for('files', status=key) }}">
+      <span class="card-count">{{ counts.get(key, 0) }}</span>
+      <span class="card-title">{{ status_labels[key] }}</span>
+      <span class="card-help">{{ help[key] }}</span>
+    </a>
+  {% endfor %}
+</section>
+
+<section class="panels">
+  <div class="panel">
+    <h2>Dateien prüfen</h2>
+    <p>Vergleicht alle Dateien in deinen Ordnern mit dem gespeicherten Stand und zeigt, was sich verändert hat.</p>
+    <form method="post" action="{{ url_for('scan') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button button-big" type="submit">Jetzt prüfen</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Echtzeit-Überwachung
+      {% if realtime.running %}<span class="pill pill-on">Läuft</span>{% else %}<span class="pill pill-off">Aus</span>{% endif %}
+    </h2>
+    {% if realtime.running %}
+      <p>Änderungen werden sofort erkannt, ohne dass du etwas tun musst. Diese Seite aktualisiert sich alle 10 Sekunden.</p>
+      <p class="muted">Erkannte Ereignisse: {{ realtime.events_seen }}{% if realtime.last_event %} · zuletzt: {{ status_labels.get(realtime.last_event.status, realtime.last_event.status) }}: {{ realtime.last_event.path }}{% endif %}</p>
+    {% else %}
+      <p>Wenn du sie einschaltest, erkennt das Programm Änderungen in deinen Ordnern sofort, solange dieses Programm läuft.</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('realtime') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if realtime.running %}
+        <input type="hidden" name="action" value="stop">
+        <button class="button button-secondary button-big" type="submit">Echtzeit-Überwachung ausschalten</button>
+      {% else %}
+        <input type="hidden" name="action" value="start">
+        <button class="button button-big" type="submit">Echtzeit-Überwachung einschalten</button>
+      {% endif %}
+    </form>
+  </div>
+</section>
+
+<section class="panel howto">
+  <h2>So funktioniert's</h2>
+  <ol>
+    <li><strong>Ordner wählen:</strong> Unter „Ordner“ legst du fest, was überwacht werden soll.</li>
+    <li><strong>Jetzt prüfen:</strong> Beim ersten Mal wird der aktuelle Stand aller Dateien gespeichert. Sie erscheinen als „Neu“.</li>
+    <li><strong>Bestätigen:</strong> Unter „Dateien“ übernimmst du „Neu“ oder „Geändert“ als neuen Stand, wenn alles stimmt.</li>
+    <li><strong>Später prüfen:</strong> Jede weitere Prüfung zeigt dir, was neu, geändert oder gelöscht wurde. Mit der Echtzeit-Überwachung geschieht das automatisch.</li>
+    <li><strong>Nachlesen:</strong> Unter „Verlauf“ siehst du jede Änderung mit Uhrzeit und kannst sie exportieren.</li>
+  </ol>
+</section>
+{% endblock %}
